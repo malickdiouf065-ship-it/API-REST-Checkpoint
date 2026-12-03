@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fiche Complète — API REST avec Node.js, Express & Mongoose</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --secondary: #22c55e;
+      --warning: #facc15;
+      --danger: #f87171;
+      --border: rgba(148, 163, 184, 0.18);
+      --code-bg: #060b16;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Inter", "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(34, 197, 94, 0.12), transparent 38%),
+        radial-gradient(circle at 50% 100%, rgba(56, 189, 248, 0.08), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 28px 16px 72px;
+    }
+
+    .wrapper {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    /* En-tête de la fiche */
+    .hero {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(34, 197, 94, 0.1));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: #cbd5e1;
+      font-size: 1rem;
+      max-width: 78ch;
+    }
+
+    .ps-box {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: rgba(250, 204, 21, 0.09);
+      border-left: 4px solid var(--warning);
+      color: #fef08a;
+      font-size: 0.94rem;
+    }
+
+    /* Navigation rapide */
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .quick-nav a {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .quick-nav a:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    /* Cartes de sections */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: #86efac;
+    }
+
+    .card p {
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+
+    /* Grille arborescence */
+    .tree-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .tree-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .tree-box h3 {
+      font-size: 0.95rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    /* Blocs de code */
+    .code-block {
+      position: relative;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      background: rgba(30, 41, 59, 0.92);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    pre {
+      padding: 18px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.87rem;
+      line-height: 1.58;
+      color: #e2e8f0;
+    }
+
+    /* Tableau Postman */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 13px 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .method {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .get { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .post { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .put { background: rgba(250, 204, 21, 0.18); color: #fde047; }
+    .delete { background: rgba(248, 113, 113, 0.18); color: #fca5a5; }
+
+    /* Liens utiles */
+    .links-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .links-list a {
+      display: block;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .links-list a:hover {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <!-- En-tête -->
+    <header class="hero">
+      <div class="badge">Fiche Devoir Complète • Node.js • Express • Mongoose</div>
+      <h1>Créer une API REST avec Mongoose</h1>
+      <p>
+        Solution complète et commentée couvrant l'initialisation du projet, la configuration des variables
+        d'environnement, la connexion à MongoDB, le modèle <code>User</code>, les 4 routes CRUD et les tests Postman.
+      </p>
+      <div class="ps-box">
+        <strong>PS :</strong> Tous les fichiers de code sont clairement commentés avant soumission.
+      </div>
+    </header>
+
+    <!-- Navigation rapide -->
+    <nav class="quick-nav" aria-label="Navigation rapide">
+      <a href="#setup">1–2. Init &amp; Packages</a>
+      <a href="#env">3 &amp; 5. .env &amp; MongoDB</a>
+      <a href="#structure">6 &amp; 9. Structure</a>
+      <a href="#model">7–8. models/User.js</a>
+      <a href="#server">4 &amp; 10. server.js</a>
+      <a href="#postman">11. Postman</a>
+      <a href="#links">Liens utiles</a>
+    </nav>
+
+    <!-- Étapes 1 et 2 -->
+    <section id="setup" class="card">
+      <div class="card-header">
+        <h2>1 &amp; 2. Démarrer le projet Node.js et installer les dépendances</h2>
+        <span class="tag">Terminal</span>
+      </div>
+      <p>
+        Initialisez le projet avec <code>npm init</code> puis installez <strong>Express</strong>,
+        <strong>Mongoose</strong> et <strong>dotenv</strong> (ainsi que <code>nodemon</code> pour le développement).
+      </p>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+        <pre># Créer et entrer dans le dossier du projet
+mkdir api-rest-mongoose && cd api-rest-mongoose
+
+# Initialiser un nouveau projet Node.js
+npm init -y
+
+# Installer Express, Mongoose et dotenv
+npm install express mongoose dotenv
+
+# Installer nodemon en dépendance de développement (optionnel)
+npm install --save-dev nodemon</pre>
+      </div>
+    </section>
+
+    <!-- Étapes 3 et 5 -->
+    <section id="env" class="card">
+      <div class="card-header">
+        <h2>3 &amp; 5. Configurer .env et connecter la base de données</h2>
+        <span class="tag">config/.env</span>
+      </div>
+      <p>
+        Placez vos variables d'environnement dans <code>config/.env</code>. Vous pouvez utiliser une base
+        MongoDB locale ou une chaîne de connexion <strong>MongoDB Atlas</strong>.
+      </p>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+        <pre># Port d'écoute du serveur Express
+PORT=5000
+
+# Exemple MongoDB local :
+MONGO_URI=mongodb://127.0.0.1:27017/mongoose_checkpoint
+
+# Exemple MongoDB Atlas (remplacez &lt;user&gt;, &lt;password&gt; et &lt;cluster&gt;) :
+# MONGO_URI=mongodb+srv://&lt;user&gt;:&lt;password&gt;@&lt;cluster&gt;.mongodb.net/mongoose_checkpoint?retryWrites=true&amp;w=majority</pre>
+      </div>
+    </section>
+
+    <!-- Étapes 6 et 9 -->
+    <section id="structure" class="card">
+      <div class="card-header">
+        <h2>6 &amp; 9. Structure des dossiers demandée</h2>
+        <span class="tag">Arborescence</span>
+      </div>
+      <p>Respectez l'organisation demandée pour la configuration, les modèles et le point d'entrée serveur :</p>
+      <div class="tree-grid">
+        <div class="tree-box">
+          <h3>Étape 6 — Configuration &amp; Serveur</h3>
+          <div class="code-block">
+            <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+            <pre>config/
+  .env
+server.js</pre>
+          </div>
+        </div>
+        <div class="tree-box">
+          <h3>Étape 9 — Structure complète finale</h3>
+          <div class="code-block">
+            <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+            <pre>config/
+  .env
+models/
+  User.js
+server.js</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Étapes 7 et 8 -->
+    <section id="model" class="card">
+      <div class="card-header">
+        <h2>7 &amp; 8. Définir le schéma Mongoose et exporter le modèle</h2>
+        <span class="tag">models/User.js</span>
+      </div>
+      <p>
+        Créez le dossier <code>models</code> et le fichier <code>User.js</code> pour définir
+        <code>userSchema</code> et exporter le modèle <code>User</code>.
+      </p>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+        <pre>// Importation de Mongoose pour créer le schéma et le modèle
+const mongoose = require("mongoose");
+
+// Définition du schéma de l'utilisateur
+const userSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: [true, "Le nom est obligatoire"], // Champ requis
+      trim: true, // Supprime les espaces superflus au début et à la fin
+    },
+    email: {
+      type: String,
+      required: [true, "L'adresse email est obligatoire"],
+      unique: true, // Évite les doublons d'email
+      lowercase: true, // Convertit l'email en minuscules
+      trim: true,
+    },
+    age: {
+      type: Number,
+      min: [0, "L'âge ne peut pas être inférieur à 0"],
+    },
+  },
+  {
+    // Ajoute automatiquement createdAt et updatedAt
+    timestamps: true,
+  }
+);
+
+// Création et exportation du modèle Mongoose "User"
+module.exports = mongoose.model("User", userSchema);</pre>
+      </div>
+    </section>
+
+    <!-- Étapes 4 et 10 -->
+    <section id="server" class="card">
+      <div class="card-header">
+        <h2>4 &amp; 10. Serveur Express et 4 routes CRUD avec Mongoose</h2>
+        <span class="tag">server.js</span>
+      </div>
+      <p>
+        Chargez <code>config/.env</code>, connectez Mongoose à MongoDB, puis implémentez
+        <strong>GET</strong>, <strong>POST</strong>, <strong>PUT</strong> et <strong>DELETE</strong>.
+      </p>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+        <pre>// Chargement des variables d'environnement depuis config/.env
+require("dotenv").config({ path: "./config/.env" });
+
+const express = require("express");
+const mongoose = require("mongoose");
+
+// Importation du modèle User créé dans models/User.js
+const User = require("./models/User");
+
+// Initialisation de l'application Express
+const app = express();
+
+// Middleware permettant de lire le corps JSON des requêtes (req.body)
+app.use(express.json());
+
+// Fonction de connexion à la base de données MongoDB via Mongoose
+const connectDB = async () => {
+  try {
+    await mongoose.connect(process.env.MONGO_URI);
+    console.log("Connexion à MongoDB réussie.");
+  } catch (error) {
+    console.error("Erreur de connexion à MongoDB :", error.message);
+    process.exit(1);
+  }
+};
+
+// Exécution de la connexion
+connectDB();
+
+// ======================================================
+// ROUTES CRUD (GET, POST, PUT, DELETE)
+// ======================================================
+
+// GET : Retourner tous les utilisateurs
+app.get("/api/users", async (req, res) => {
+  try {
+    // Récupère tous les documents de la collection users
+    const users = await User.find();
+    res.status(200).json({
+      success: true,
+      count: users.length,
+      data: users,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Erreur lors de la récupération des utilisateurs",
+      error: error.message,
+    });
+  }
+});
+
+// POST : Ajouter un nouvel utilisateur à la base de données
+app.post("/api/users", async (req, res) => {
+  try {
+    // Crée une instance User avec les données envoyées dans req.body
+    const newUser = new User(req.body);
+    // Enregistre le document dans MongoDB
+    const savedUser = await newUser.save();
+
+    res.status(201).json({
+      success: true,
+      message: "Utilisateur ajouté avec succès",
+      data: savedUser,
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: "Erreur lors de l'ajout de l'utilisateur",
+      error: error.message,
+    });
+  }
+});
+
+// PUT : Modifier un utilisateur par ID
+app.put("/api/users/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Met à jour le document correspondant à :id et retourne la version modifiée
+    const updatedUser = await User.findByIdAndUpdate(id, req.body, {
+      new: true, // Retourne le document après mise à jour
+      runValidators: true, // Vérifie les règles du schéma Mongoose
+    });
+
+    if (!updatedUser) {
+      return res.status(404).json({
+        success: false,
+        message: "Utilisateur introuvable",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Utilisateur modifié avec succès",
+      data: updatedUser,
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: "Erreur lors de la modification de l'utilisateur",
+      error: error.message,
+    });
+  }
+});
+
+// DELETE : Supprimer un utilisateur par son identifiant
+app.delete("/api/users/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Supprime l'utilisateur correspondant à :id dans MongoDB
+    const deletedUser = await User.findByIdAndDelete(id);
+
+    if (!deletedUser) {
+      return res.status(404).json({
+        success: false,
+        message: "Utilisateur introuvable",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Utilisateur supprimé avec succès",
+      data: deletedUser,
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: "Erreur lors de la suppression de l'utilisateur",
+      error: error.message,
+    });
+  }
+});
+
+// Démarrage du serveur sur le port défini dans .env (ou 5000 par défaut)
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(`Serveur démarré sur http://localhost:${PORT}`);
+});</pre>
+      </div>
+    </section>
+
+    <!-- Étape 11 -->
+    <section id="postman" class="card">
+      <div class="card-header">
+        <h2>11. Tester chaque route avec Postman</h2>
+        <span class="tag">Postman</span>
+      </div>
+      <p>
+        Lancez le serveur avec <code>node server.js</code> (ou <code>npx nodemon server.js</code>), puis
+        testez chaque requête en sélectionnant <strong>Body &rarr; raw &rarr; JSON</strong> lorsque nécessaire :
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Route</th>
+              <th>Méthode</th>
+              <th>URL Postman</th>
+              <th>Corps JSON (Body)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Retourner tous les utilisateurs</td>
+              <td><span class="method get">GET</span></td>
+              <td><code>http://localhost:5000/api/users</code></td>
+              <td>Aucun</td>
+            </tr>
+            <tr>
+              <td>Ajouter un nouvel utilisateur</td>
+              <td><span class="method post">POST</span></td>
+              <td><code>http://localhost:5000/api/users</code></td>
+              <td><code>{"name":"Amadou Diallo","email":"amadou@example.com","age":24}</code></td>
+            </tr>
+            <tr>
+              <td>Modifier un utilisateur par ID</td>
+              <td><span class="method put">PUT</span></td>
+              <td><code>http://localhost:5000/api/users/&lt;id&gt;</code></td>
+              <td><code>{"name":"Amadou Diallo","age":25}</code></td>
+            </tr>
+            <tr>
+              <td>Supprimer un utilisateur par ID</td>
+              <td><span class="method delete">DELETE</span></td>
+              <td><code>http://localhost:5000/api/users/&lt;id&gt;</code></td>
+              <td>Aucun</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Liens utiles -->
+    <section id="links" class="card">
+      <div class="card-header">
+        <h2>Liens utiles</h2>
+        <span class="tag">Documentation</span>
+      </div>
+      <ul class="links-list">
+        <li><a href="https://www.npmjs.com/package/dotenv" target="_blank" rel="noopener noreferrer">1. dotenv (.env)</a></li>
+        <li><a href="https://expressjs.com/" target="_blank" rel="noopener noreferrer">2. Express.js</a></li>
+        <li><a href="https://coursework.vschool.io/express-params-and-query/" target="_blank" rel="noopener noreferrer">3. Req.params &amp;&amp; req.query</a></li>
+        <li><a href="https://mongoosejs.com/" target="_blank" rel="noopener noreferrer">4. Mongoose</a></li>
+        <li><a href="https://www.youtube.com/watch?v=SLwpqD8n3d0" target="_blank" rel="noopener noreferrer">5. API REST (Vidéo)</a></li>
+      </ul>
+    </section>
+
+    <footer>
+      Fiche unique générée pour le devoir API REST avec Node.js, Express et Mongoose.
+    </footer>
+  </div>
+
+  <script>
+    function copyCode(btn) {
+      const pre = btn.parentElement.querySelector("pre");
+      navigator.clipboard.writeText(pre.innerText).then(() => {
+        const original = btn.textContent;
+        btn.textContent = "Copié !";
+        setTimeout(() => {
+          btn.textContent = original;
+        }, 1500);
+      });
+    }
+  </script>
+</body>
+</html>
